@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  - name: db_staging
+    tables:
+      - name: ms_produk
+      - name: ms_kategori
+      - name: ms_cabang
+      - name: ms_kota
+      - name: ms_propinsi
+      - name: ms_karyawan
+      - name: tr_penjualan
+      - name: ms_harga_harian
