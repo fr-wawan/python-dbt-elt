@@ -1,16 +1,17 @@
 {{
   config(
-    materialized='table'
+    materialized='table',
+    description='Dimension table for date/time attributes'
   )
 }}
 
-{% set batch_size = 1000 %}
-{% set batch_number = 0 %}  
+{% set demo_limit = var('demo_limit', 50000) %}
 
-with waktu as (
+with tanggal_transaksi as (
     select distinct date(tgl_transaksi) as tgl
     from {{ ref('stg_tr_penjualan') }}
-    limit {{ batch_size }} offset {{ batch_number * batch_size }}
+    order by tgl
+    limit {{ demo_limit }}
 )
 
 select
@@ -18,8 +19,21 @@ select
     year(tgl) as tahun,
     month(tgl) as bulan,
     day(tgl) as hari,
-    weekday(tgl) + 1 as hari_ke_minggu,  -- 1=Senin, 7=Minggu
+    dayofweek(tgl) as hari_ke_minggu,  
+    case dayofweek(tgl)
+        when 1 then 'Minggu'
+        when 2 then 'Senin'
+        when 3 then 'Selasa'
+        when 4 then 'Rabu'
+        when 5 then 'Kamis'
+        when 6 then 'Jumat'
+        when 7 then 'Sabtu'
+    end as nama_hari,
     quarter(tgl) as kuartal,
-    concat(year(tgl), '-', lpad(month(tgl),2,'0')) as tahun_bulan
-from waktu
+    concat(year(tgl), '-', lpad(month(tgl), 2, '0')) as tahun_bulan,
+    case 
+        when dayofweek(tgl) in (1, 7) then 'Weekend'
+        else 'Weekday'
+    end as tipe_hari
+from tanggal_transaksi
 order by tgl
